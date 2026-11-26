@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
   "manifestVersion": "1.29",
   "version": "0.1.0",
-  "id": "0d833498-1662-5751-a92a-883fbc86bf05",
+  "id": "6b4bc185-8bb5-45ce-8c25-d762d67d2c7c",
   "developer": {
     "name": "PitCrew",
     "websiteUrl": "https://www.gopitcrew.com/",
@@ -10,8 +10,8 @@
     "termsOfUseUrl": "https://www.gopitcrew.com/terms"
   },
   "name": {
-    "short": "PitCrew (Dev)",
-    "full": "PitCrew (Dev)"
+    "short": "PitCrew",
+    "full": "PitCrew"
   },
   "description": {
     "short": "Build and run AI compliance agents by chatting.",
@@ -32,17 +32,18 @@
     { "folder": "./skills/loop-mode" },
     { "folder": "./skills/orchestrator" },
     { "folder": "./skills/plan-mode" },
+    { "folder": "./skills/salesforce-mapping" },
     { "folder": "./skills/studio-build-mode" },
     { "folder": "./skills/trigger-automation" }
   ],
   "agentConnectors": [
     {
-      "id": "pitcrew-mcp-dev",
-      "displayName": "PitCrew MCP Dev",
-      "description": "Build, publish and run PitCrew compliance agents (dev environment).",
+      "id": "pitcrew-mcp",
+      "displayName": "PitCrew MCP",
+      "description": "Build, publish and run PitCrew compliance agents.",
       "toolSource": {
         "remoteMcpServer": {
-          "mcpServerUrl": "https://mcp.dev.gopitcrew.com/mcp"
+          "mcpServerUrl": "https://mcp.gopitcrew.com/mcp"
         }
       }
     }
