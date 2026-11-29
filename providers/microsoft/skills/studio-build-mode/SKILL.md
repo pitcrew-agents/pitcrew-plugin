@@ -52,6 +52,7 @@ form-extracted (`is_form` works on PDFs only) and loses the layout the extractio
 | `studio_write_structure` | Write ALL screens + rules + completion |
 | `studio_set_delivery` | Verification (email/SMS code), link expiry, reminders, invite email |
 | `crm_status`, `crm_get_schema`, `studio_get_crm_mapping`, `studio_set_crm_mapping` | Step 5c, when the user wants Salesforce prefill or write-back: follow the **salesforce-mapping** skill |
+| `studio_get_source_pdf_fields`, `studio_get_pdf_mapping`, `studio_set_pdf_mapping` | Step 5d, when the form is built from a fillable PDF in the collection: follow the **pdf-mapping** skill |
 | `studio_validate_form` | After EVERY write — fix all errors before continuing |
 | `studio_list_sessions` | To find an existing session to resume |
 | `studio_publish_form` | Only when the user asks to publish; see step 7 |
@@ -243,6 +244,14 @@ If the user mentioned Salesforce, a CRM, prefill from client records, or updatin
 and sets manual or automatic write-back. Put its mapping table in the plan you show at step 2 when you already know the user wants it.
 If they did not mention it, skip this step and do not bring it up.
 
+### 5d. Fill the original PDF (when the source is a fillable PDF)
+
+If the form was built from a fillable PDF (an AcroForm) in the collection, or the user wants the client's answers in the original PDF, follow the
+**pdf-mapping** skill (`skills/pdf-mapping/SKILL.md`) now that the fields exist: it maps each question to a box of the PDF, so "Download your copy"
+is that PDF, filled in. The PDF must already be in a collection (step 0 did that); if it is not, ask the user to upload it to one. Start from the
+`sourceMapping` each extracted field already carries. Put "fills the original PDF: yes/no" in the plan you show at step 2. If the PDF is scanned or
+has no fillable boxes, say so: the copy is then a summary.
+
 ### 6. Show the result
 
 Call `studio_get_form` and show the returned `form_draft` to the user in a fenced code block.
@@ -296,7 +305,7 @@ Max 3 repair attempts; if still failing, tell the user which errors remain.
 - Only use `validation` keys the type allows (for example `minAge` only on `date_of_birth`, `minSelected` only on `multi_select`). `field_types.md` lists them.
 - `government_id` and `bank_account` are **secret and web-only** — never include them in SMS forms.
 - Conditional fields: `visibleWhen` and `requiredWhen` are always `{"expr": "..."}` objects.
-- Do NOT hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId` in fields. Salesforce prefill and write-back are set only with `studio_set_crm_mapping` (step 5c, the **salesforce-mapping** skill); without it every field is filled by hand.
+- Do NOT hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId` in fields. Salesforce prefill and write-back are set only with `studio_set_crm_mapping` (step 5c, the **salesforce-mapping** skill); filling the original PDF only with `studio_set_pdf_mapping` (step 5d, the **pdf-mapping** skill). Without them every field is filled by hand and the copy is a summary.
 - Decide who fills each field: client (default), advisor (`"owner": "member"`), or a second person (`"respondent": "co_client"`). See "Who fills each field" in `form_structure.md`.
 - Multi-respondent: pass `respondents` in `studio_write_fields`, listing `client` first and then `co_client`; add `"respondent": "co_client"` on co-client fields.
 - **Words.** Write the form's own content only. Never write the platform's words (Back, Submit, Continue, loading and error text): there is no property for them, and a stray property makes the form invalid. A screen has no `submitLabel`. Optional overrides only when the form needs its own wording (`references/form_structure.md`, "What you write, and what the platform says").
@@ -313,3 +322,4 @@ Max 3 repair attempts; if still failing, tell the user which errors remain.
 - `skills/studio-build-mode/references/extracted_fields.md` — turning `get_form_fields` output into fields, screens and keys
 - `skills/studio-build-mode/references/manual_fill_example.md` — a complete validated two-respondent form
 - `skills/salesforce-mapping/SKILL.md` — Salesforce prefill and write-back (step 5c)
+- `skills/pdf-mapping/SKILL.md` — fill the original fillable PDF with the answers (step 5d)

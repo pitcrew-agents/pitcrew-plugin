@@ -20,8 +20,10 @@ missing: [{box, type, label}]               inputs it believes exist but could n
 flags, stats, pages
 ```
 
-Each field may also carry `sourceMapping` (where its answer is written in the PDF). Ignore it:
-this builder does not write `sourceMapping`, `binding`, `writeBack`, `connectors` or `sourceCollectionId`.
+Each field may also carry `sourceMapping` (the PDF box its answer is written into). Do not put it in the fields you write. Note which
+extracted field each question came from (its `key` and the extracted `name`); after the fields and structure exist, step 5d (the **pdf-mapping**
+skill) passes those mappings to `studio_set_pdf_mapping`, so the client's copy is the original PDF, filled in. `binding`, `writeBack`, `connectors`
+and `sourceCollectionId` are also never written by hand.
 
 ## Field mapping
 
