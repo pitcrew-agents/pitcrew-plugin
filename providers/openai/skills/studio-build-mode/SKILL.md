@@ -52,6 +52,7 @@ form-extracted (`is_form` works on PDFs only) and loses the layout the extractio
 | `studio_write_structure` | Write ALL screens + rules + completion |
 | `studio_set_delivery` | Verification (email/SMS code), link expiry, reminders, invite email |
 | `crm_status`, `crm_get_schema`, `studio_get_crm_mapping`, `studio_set_crm_mapping` | Step 5c, when the user wants Salesforce prefill or write-back: follow the **salesforce-mapping** skill |
+| `studio_get_source_pdf_fields`, `studio_get_pdf_mapping`, `studio_set_pdf_mapping` | Step 5d, when the form is built from a fillable PDF in the collection: follow the **pdf-mapping** skill |
 | `studio_validate_form` | After EVERY write — fix all errors before continuing |
 | `studio_list_sessions` | To find an existing session to resume |
 | `studio_publish_form` | Only when the user asks to publish; see step 7 |
@@ -146,6 +147,10 @@ and needs the user's OK.
   1. Your details — full_name, email, dob, advisor_note
   2. Annual check-in — risk, goals, consent_ack
 
+**Form settings:**
+  • Progress line: "Step 2 of 2 · about 3 min left"   (progress: step, minutes_left)
+  • Help text shown to: the client   • Known answers shown as: read-only rows
+
 **Delivery:**
   • Verification: email code, 6 digits, to the email field `email`
   • Link expires: 10 days after sending
@@ -154,6 +159,25 @@ and needs the user's OK.
 
 Does this look right? Reply "yes" to build it.
 ```
+
+### 2a. Form settings (always state them in the plan)
+
+These top-level settings change how the form looks to the client and the sender. A form with none of them shows no progress line, so state them rather than leaving them to chance.
+Use what the user said; for anything unsaid, propose the default below and let them change it. Write them in `form_header` (step 4).
+
+| Setting | Propose | Notes |
+|---|---|---|
+| `progress` | `["step"]`; add `"minutes_left"` when screens carry `estimatedMinutesLeft`; `"done"` ("5 of 12 done") for long single-screen forms | Left out, **no progress line shows**. Each piece once. |
+| `helpTextShownTo` | `["client"]` when help text speaks to the client; otherwise leave out (both) | Who sees `helpText`: client and/or the sender on the send pages |
+| `oneRowPerQuestion` | `true` only for joint forms that repeat the same question for both holders | Merges them into one row on the "What you control" tab |
+| `prefilled` | leave out (`"rows"`: known answers read-only with a change link); `"inputs"` when clients are expected to edit most of them | |
+
+See `references/form_structure.md` ("Form-level settings") for the details.
+
+**Wording.** Write only the form's own content: labels, help text, option labels, headings, validation messages, screen titles, intros and headings, the completion message.
+Never write the platform's own words (Back, Submit, Continue, Upload, loading and error messages, "Step n of N", Yes/No): the spec has no property for them and refuses the form if
+you invent one (`submitLabel` is the usual mistake). Use an optional override (`yes`/`no`, `selectPlaceholder`, `otherLabel`, `placeholder`, `typedPlaceholder`, `addLabel`, `emptyRowText`, …)
+only when this form needs its own wording; otherwise leave it out. A screen's `heading` is for a page headline that differs from the step's `title`.
 
 ### 2b. Delivery settings (always decide, never leave to defaults)
 
@@ -193,7 +217,7 @@ Read `skills/studio-build-mode/references/field_types.md` to pick the exact type
 (advisor-filled fields, two respondents, conditional fields, defaults, rules, completion variants).
 
 Call `studio_write_fields` ONCE with:
-- `form_header`: title, schemaVersion "0.3.0", `delivery: {"allowFinishLater": true}` (real settings come in step 5b)
+- `form_header`: title, schemaVersion "0.3.0", the form settings from step 2a (`progress`, and `helpTextShownTo`, `oneRowPerQuestion`, `prefilled` when chosen), `delivery: {"allowFinishLater": true}` (real settings come in step 5b)
 - `fields`: the complete desired fields[] array
 
 After the call, call `studio_validate_form` and fix any errors. One error is expected until
@@ -202,7 +226,7 @@ structure is written: `completion.title: Field required`. Ignore it for now.
 ### 5. Write structure
 
 Call `studio_write_structure` ONCE with:
-- `screens`: complete desired screens[] — every field key must exist in fields[]
+- `screens`: complete desired screens[] (`id`, `title`, optional `heading`, `intro`, `summaryOf`, `estimatedMinutesLeft`, `sections`) — every field key must exist in fields[]. No `submitLabel`: it is refused
 - `rules`: cross-field rules (if any)
 - `completion`: title, message, offerSignedCopy (optional)
 
@@ -219,6 +243,14 @@ If the user mentioned Salesforce, a CRM, prefill from client records, or updatin
 (`skills/salesforce-mapping/SKILL.md`) now that the fields exist: it maps each question to a Salesforce field for prefill (read) and write-back,
 and sets manual or automatic write-back. Put its mapping table in the plan you show at step 2 when you already know the user wants it.
 If they did not mention it, skip this step and do not bring it up.
+
+### 5d. Fill the original PDF (when the source is a fillable PDF)
+
+If the form was built from a fillable PDF (an AcroForm) in the collection, or the user wants the client's answers in the original PDF, follow the
+**pdf-mapping** skill (`skills/pdf-mapping/SKILL.md`) now that the fields exist: it maps each question to a box of the PDF, so "Download your copy"
+is that PDF, filled in. The PDF must already be in a collection (step 0 did that); if it is not, ask the user to upload it to one. Start from the
+`sourceMapping` each extracted field already carries. Put "fills the original PDF: yes/no" in the plan you show at step 2. If the PDF is scanned or
+has no fillable boxes, say so: the copy is then a summary.
 
 ### 6. Show the result
 
@@ -265,13 +297,19 @@ Max 3 repair attempts; if still failing, tell the user which errors remain.
 - Work out of the collection: no field without a source, or without the user's OK under "Added by me".
 - NEVER invent type names. Use only canonical strings from field_types.md.
 - `signature` needs `config.signers[{role, nameField}]` and `config.typedMustMatch`.
+- **Who signs.** A signature is always signed by the client or co-client themselves: `owner` stays `client`, the signer `role` is `client` or `co_client`, never `member`. The validator rejects anything else. An advisor or "registered representative" signature or name block from the source form is NOT a signature field: leave it out, or make it a `paragraph` that says the representative completes it separately, and tell the user.
+- **Sign and date is one field.** The date is stamped by the server when the client signs. Do not add a separate date field next to a signature, and do not ask the client to type a date for it.
+- **Advisor-filled fields** (`owner: member`) that are `required` must be filled by the advisor BEFORE the form is sent, or the send is blocked. Use them only for values the advisor really has; otherwise make the field client-owned.
+- **Typed name match.** `typedMustMatch` points at a `person_name` field. The client may type the full name or just first and last. Say so in the field's `helpText`.
 - `consent` needs `config.text` and `config.textVersion` and takes NO `validation` block. `heading`, `paragraph`, `disclosure`, `group`, `hidden` and `calculated` take none either; the validator rejects them ("Extra inputs are not permitted").
 - Only use `validation` keys the type allows (for example `minAge` only on `date_of_birth`, `minSelected` only on `multi_select`). `field_types.md` lists them.
 - `government_id` and `bank_account` are **secret and web-only** — never include them in SMS forms.
 - Conditional fields: `visibleWhen` and `requiredWhen` are always `{"expr": "..."}` objects.
-- Do NOT hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId` in fields. Salesforce prefill and write-back are set only with `studio_set_crm_mapping` (step 5c, the **salesforce-mapping** skill); without it every field is filled by hand.
+- Do NOT hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId` in fields. Salesforce prefill and write-back are set only with `studio_set_crm_mapping` (step 5c, the **salesforce-mapping** skill); filling the original PDF only with `studio_set_pdf_mapping` (step 5d, the **pdf-mapping** skill). Without them every field is filled by hand and the copy is a summary.
 - Decide who fills each field: client (default), advisor (`"owner": "member"`), or a second person (`"respondent": "co_client"`). See "Who fills each field" in `form_structure.md`.
 - Multi-respondent: pass `respondents` in `studio_write_fields`, listing `client` first and then `co_client`; add `"respondent": "co_client"` on co-client fields.
+- **Words.** Write the form's own content only. Never write the platform's words (Back, Submit, Continue, loading and error text): there is no property for them, and a stray property makes the form invalid. A screen has no `submitLabel`. Optional overrides only when the form needs its own wording (`references/form_structure.md`, "What you write, and what the platform says").
+- **Progress.** A form with no `progress` setting shows no progress line: always decide it (step 2a).
 - Completion variants use `when`, never `condition`.
 - Set delivery with `studio_set_delivery`, never by hand-editing `delivery` JSON.
 - Expressions only use the grammar in `form_structure.md`; the validator rejects anything else.
@@ -284,3 +322,4 @@ Max 3 repair attempts; if still failing, tell the user which errors remain.
 - `skills/studio-build-mode/references/extracted_fields.md` — turning `get_form_fields` output into fields, screens and keys
 - `skills/studio-build-mode/references/manual_fill_example.md` — a complete validated two-respondent form
 - `skills/salesforce-mapping/SKILL.md` — Salesforce prefill and write-back (step 5c)
+- `skills/pdf-mapping/SKILL.md` — fill the original fillable PDF with the answers (step 5d)

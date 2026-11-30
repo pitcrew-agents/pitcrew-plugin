@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "pitcrew",
-      "source": "./",
+      "source": "./providers/claude",
       "description": "Build and run AI compliance agents by chatting."
     }
   ]
