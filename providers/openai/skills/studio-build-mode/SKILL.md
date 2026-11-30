@@ -45,7 +45,7 @@ form-extracted (`is_form` works on PDFs only) and loses the layout the extractio
 | `open_upload_ui` | FIRST action when a file is involved: upload box in the chat (creates the collection if none is given); the user drops the original file |
 | `get_collection_status` | Step 0: wait until `overall == "ready"`; gives each `document_id`, `md5_hash` and `form_extraction` |
 | `get_form_extraction`, `get_form_fields`, `start_form_extraction` | Step 0: the fields the backend extracted from a form PDF |
-| `get_relevant_citations` | Steps 1–2: read what the source says (pass `document_id`) |
+| `get_relevant_citations` | Steps 1–2: read what the source says (with `document_id`) |
 | `studio_create_session` | After the collection is ready — needs `collection_id`, returns `session_id` |
 | `studio_get_form` | Before any write on an existing draft; after each write to verify |
 | `studio_write_fields` | Write form header + ALL fields atomically |
@@ -200,7 +200,7 @@ Rules:
 - `sentTo` must be the key of an email or mobile phone field that exists in the form (add one if missing; a mobile phone field uses `"config": {"kind": "mobile"}`). At send time the code goes to the contact the advisor enters; `sentTo` just has to name a real field.
 - **SMS is not live yet.** The platform emails verification codes even for `sms_code`. If the user asks for SMS, build it as asked, then tell them plainly.
 - A joint form can give the co-holder their own `verification` on that respondent (see `form_structure.md`).
-- `studio_set_delivery` replaces the whole verification block each time. Pass the method and its destination together.
+- `studio_set_delivery` replaces the whole verification block each time. Send the method and its destination together.
 
 ### 3. Create session
 
@@ -307,7 +307,7 @@ Max 3 repair attempts; if still failing, tell the user which errors remain.
 - Conditional fields: `visibleWhen` and `requiredWhen` are always `{"expr": "..."}` objects.
 - Do NOT hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId` in fields. Salesforce prefill and write-back are set only with `studio_set_crm_mapping` (step 5c, the **salesforce-mapping** skill); filling the original PDF only with `studio_set_pdf_mapping` (step 5d, the **pdf-mapping** skill). Without them every field is filled by hand and the copy is a summary.
 - Decide who fills each field: client (default), advisor (`"owner": "member"`), or a second person (`"respondent": "co_client"`). See "Who fills each field" in `form_structure.md`.
-- Multi-respondent: pass `respondents` in `studio_write_fields`, listing `client` first and then `co_client`; add `"respondent": "co_client"` on co-client fields.
+- Multi-respondent: include `respondents` in `studio_write_fields`, listing `client` first and then `co_client`; add `"respondent": "co_client"` on co-client fields.
 - **Words.** Write the form's own content only. Never write the platform's words (Back, Submit, Continue, loading and error text): there is no property for them, and a stray property makes the form invalid. A screen has no `submitLabel`. Optional overrides only when the form needs its own wording (`references/form_structure.md`, "What you write, and what the platform says").
 - **Progress.** A form with no `progress` setting shows no progress line: always decide it (step 2a).
 - Completion variants use `when`, never `condition`.

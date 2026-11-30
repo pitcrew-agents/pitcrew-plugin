@@ -170,7 +170,7 @@ The key is `when` (never `condition`). The first variant whose `when` is true wi
 
 ## Multi-respondent forms (joint accounts)
 
-Pass `respondents` in `studio_write_fields`. Leave it out for a single-signer form. As soon
+Include `respondents` in `studio_write_fields`. Leave it out for a single-signer form. As soon
 as you declare any respondent, `client` must be in the list too.
 
 ```json
