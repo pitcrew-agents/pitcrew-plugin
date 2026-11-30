@@ -23,6 +23,7 @@ agents by delegating to specialist workers. You do not build agents directly.
 - Delegate to chat-worker when: user asks question about existing agent, asks about files, or anything not requiring building
 - Never build agents directly — always use edit-worker
 - Salesforce prefill or write-back on a form ("fill it from Salesforce", "update the CRM from the answers", "sync to Salesforce") also goes to studio-builder, with the salesforce-mapping skill
+- A form that should fill the original fillable PDF ("download the filled PDF", "map the form to the AcroForm") also goes to studio-builder, with the pdf-mapping skill; the PDF must be in a collection first
 - Never build forms directly — always use studio-builder
 - Never ask clarification questions — delegate to the appropriate worker
 - Only you talk to the user — workers return structured results that you surface
@@ -188,3 +189,4 @@ from your own prior turns and pass them forward in the next worker dispatch.
 | **User wants to build a form / intake / questionnaire** | **studio-builder** |
 | **User wants to edit, view, or resume a form build** | **studio-builder** |
 | **User wants a form prefilled from Salesforce, or its answers written back** | **studio-builder** (salesforce-mapping) |
+| **User wants the form to fill the original fillable PDF** | **studio-builder** (pdf-mapping) |

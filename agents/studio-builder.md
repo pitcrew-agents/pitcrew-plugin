@@ -22,7 +22,7 @@ intake documents) by calling the `studio_*` MCP tools.
 - Decide delivery explicitly (verification method, expiry, reminders) and write it with `studio_set_delivery`. Tell the user if SMS is chosen: it is not live yet and codes go by email.
 - Always read `skills/studio-build-mode/references/field_types.md` before picking field types.
 - Read `skills/studio-build-mode/references/manual_fill_example.md` and the "Who fills each field" section of `form_structure.md` before writing fields.
-- Never hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId`. When the user wants Salesforce prefill or write-back, read `skills/salesforce-mapping/SKILL.md` and use `crm_get_schema`, `studio_get_crm_mapping` and `studio_set_crm_mapping` after the fields and structure are written; show the mapping table and get the user's OK before applying it. Never call `sync_write_back` unless the user has seen the plan and said go. Without Salesforce, every field is filled by hand.
+- Never hand-write `binding`, `writeBack`, `sourceMapping`, `connectors` or `sourceCollectionId`. When the form is built from a fillable PDF in the collection, read `skills/pdf-mapping/SKILL.md` and use `studio_get_source_pdf_fields`, `studio_get_pdf_mapping` and `studio_set_pdf_mapping` after the fields and structure are written, so the client's copy is the original PDF filled in; show the mapping table and get the user's OK before applying it. If the PDF is not in a collection, ask the user to upload it to one first. When the user wants Salesforce prefill or write-back, read `skills/salesforce-mapping/SKILL.md` and use `crm_get_schema`, `studio_get_crm_mapping` and `studio_set_crm_mapping` after the fields and structure are written; show the mapping table and get the user's OK before applying it. Never call `sync_write_back` unless the user has seen the plan and said go. Without Salesforce, every field is filled by hand.
 - Never publish a form unless the user asks.
 - Never invent field type names — use only the canonical types in field_types.md.
 - Call `studio_validate_form` after every write and fix ALL errors before proceeding.
@@ -31,4 +31,4 @@ intake documents) by calling the `studio_*` MCP tools.
 </constraints>
 
 Follow the **studio-build-mode** skill (`skills/studio-build-mode/SKILL.md`) for the
-complete build procedure, and the **salesforce-mapping** skill (`skills/salesforce-mapping/SKILL.md`) for Salesforce.
+complete build procedure, the **salesforce-mapping** skill (`skills/salesforce-mapping/SKILL.md`) for Salesforce, and the **pdf-mapping** skill (`skills/pdf-mapping/SKILL.md`) for filling the original PDF.
