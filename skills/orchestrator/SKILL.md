@@ -72,7 +72,7 @@ the conversation itself:
   knowledge-worker and config-worker; keep it in context across post-build steps.
 
 Do NOT try to persist these to files or search for them in a workspace. Read them
-from your own prior turns and pass them forward in the next worker dispatch.
+from your own prior turns and carry them forward in the next worker dispatch.
 
 ## Steps
 
@@ -95,16 +95,16 @@ from your own prior turns and pass them forward in the next worker dispatch.
 4. Dispatching workers (see "How to dispatch a worker"):
    A. Delegate: start the worker as a sub-agent:
       `plan-worker`, `edit-worker`, `chat-worker`, `knowledge-worker`, `config-worker`, `studio-builder`.
-      Pass everything the worker needs in the dispatch prompt (the user's description,
+      Give the worker everything it needs in the dispatch prompt (the user's description,
       the current plan, the current agent_spec, etc.). The worker runs in its own
-      context and only sees what you pass.
+      context and only sees what you send it.
    B. Run it yourself: follow the mapped skill with the plan or agent_spec you already
       hold in the conversation.
 
 5. If a worker returns status="needs_clarification":
    - Ask the user the specific gaps the worker reported.
    - On the user's reply: re-dispatch the same worker with the user's answers plus
-     whatever you originally passed.
+     whatever you originally sent.
 
 6. If plan-worker returns status="complete":
    - Surface the plan to the user clearly:
