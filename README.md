@@ -40,37 +40,29 @@ Every step runs inside one conversation. No tabs, no form-filling, no copy-paste
 
 ## Install
 
-PitCrew ships as two builds: a **production** build and an internal **dev** build. Each lives in its own GitHub repo and installs as a separate marketplace, so both can coexist in the same Claude client.
-
-| Build | Marketplace source | Plugin name |
-|---|---|---|
-| Production | `pitcrew-agents/pitcrew-plugin` | `pitcrew` |
-| Dev (internal testing) | `pitcrew-agents/pitcrew-plugin-dev` | `pitcrew-dev` |
-
 ### In Claude Desktop or on claude.ai
 
 1. Open **Customize → Plugins → + Add → Add marketplace**.
-2. Paste the marketplace source for the build you want (see table above).
-3. Click **Sync**. The plugin appears in the marketplace list.
-4. Open the plugin's card and click **Add** to enable it on your account.
+2. Paste `https://github.com/pitcrew-agents/pitcrew-plugin`.
+3. Click **Sync**. PitCrew appears in the marketplace list.
+4. Open the PitCrew card and click **Add** to enable it on your account.
 
 ### In Claude Code
 
-Production:
-
 ```sh
-/plugin marketplace add pitcrew-agents/pitcrew-plugin
+/plugin marketplace add https://github.com/pitcrew-agents/pitcrew-plugin
 /plugin install pitcrew@pitcrew-plugin
 ```
 
-Dev:
-
-```sh
-/plugin marketplace add pitcrew-agents/pitcrew-plugin-dev
-/plugin install pitcrew-dev@pitcrew-plugin-dev
-```
-
 The first time you run a PitCrew tool, Claude will prompt you to sign in to your PitCrew account.
+
+### In ChatGPT
+
+1. Open **Plugins → Add a marketplace**.
+2. Paste `https://github.com/pitcrew-agents/pitcrew-plugin`.
+3. Install PitCrew from the marketplace list.
+
+The first time you run a PitCrew tool, ChatGPT will prompt you to sign in to your PitCrew account.
 
 ---
 
@@ -86,37 +78,22 @@ PitCrew is purpose-built for regulated workflows. Documents you process through 
 
 ## Support
 
+- **Documentation:** [gopitcrew.com/docs/mcp](https://www.gopitcrew.com/docs/mcp)
+- **Support:** [gopitcrew.com/platform](https://www.gopitcrew.com/platform)
 - **Email:** [support@gopitcrew.com](mailto:support@gopitcrew.com)
 - **Homepage:** [gopitcrew.com](https://www.gopitcrew.com/)
 
 ---
 
-## Development
+## Repository layout
 
-This repo is the **dev build** of the plugin (`PitCrew MCP Dev`, pointing at `mcp.dev.gopitcrew.com`). It's a GitHub fork of the production repo (`pitcrew-agents/pitcrew-plugin`). Day-to-day work and product-team testing happens here. Shipping a verified change means opening a pull request from this fork into the production repo.
-
-Layout:
+The same skills ship to Claude, ChatGPT and Microsoft 365 Copilot.
 
 - `skills/` is the single source of truth for skills. Edit it, then run `scripts/sync-providers.sh` to copy it into every provider folder.
-- `providers/claude/` is the Claude plugin (`.claude-plugin/plugin.json`, `.mcp.json`, `agents/`, icons).
+- `providers/claude/` is the Claude plugin (`.claude-plugin/plugin.json`, `.mcp.json`, `agents/`, icon).
 - `providers/openai/` is the ChatGPT plugin (`plugin.json`, `mcp.json`, `assets/`).
 - `providers/microsoft/` is the Microsoft 365 Copilot app (`manifest.json`, icons).
 - `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` are the Claude and OpenAI marketplaces; each points at its provider folder.
-
-The files below carry the dev-vs-prod configuration and intentionally differ between the two repos:
-
-- `providers/claude/.mcp.json`
-- `providers/claude/.claude-plugin/plugin.json`
-- `.claude-plugin/marketplace.json`
-- `.agents/plugins/marketplace.json`
-- `providers/openai/mcp.json`
-- `providers/openai/plugin.json`
-
-These files are the dev-side source of truth and should not be modified here except as a deliberate dev configuration change. When reviewing a dev → prod PR, the production repo keeps its own values for those files.
-
-`providers/microsoft/manifest.json` also carries dev values (app id, name, connector), but it merges normally so that skill list changes reach prod. After a merge, check that prod's app id, name and connector URL are unchanged.
-
-Both the prod and dev builds can be installed side-by-side in Claude Code and Claude Desktop under different plugin names.
 
 ---
 
