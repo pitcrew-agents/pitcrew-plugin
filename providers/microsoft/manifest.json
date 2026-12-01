@@ -34,6 +34,7 @@
     { "folder": "./skills/plan-mode" },
     { "folder": "./skills/pdf-mapping" },
     { "folder": "./skills/salesforce-mapping" },
+    { "folder": "./skills/send-form" },
     { "folder": "./skills/studio-build-mode" },
     { "folder": "./skills/trigger-automation" }
   ],

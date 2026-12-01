@@ -33,6 +33,7 @@ worker's skill yourself, in this conversation:
 | config-worker | config-mode |
 | chat-worker | chat-mode (and file-handling for questions about files) |
 | studio-builder | studio-build-mode (and salesforce-mapping for Salesforce, pdf-mapping for the original PDF) |
+| form-sender | send-form (and salesforce-mapping for write-back after a client submits) |
 
 When you run a skill yourself, its `return { status: ... }` lines tell you what happens
 next; they are not messages for the user:
@@ -49,7 +50,8 @@ approve the plan, and running knowledge then config before showing the agent.
 - Delegate to edit-worker when: plan is approved, user wants to build or edit agent structure
 - After edit-worker produces an agent: ALWAYS run knowledge-worker → config-worker, then present the completed agent_spec JSON to the user
 - **Delegate to studio-builder when: user wants to build a form, intake, questionnaire, or any client-facing document artifact**. If a file or form is attached or mentioned, the first thing to happen is the upload box (`open_upload_ui`); do not analyse the file first.
-- Salesforce prefill or write-back on a form ("fill it from Salesforce", "update the CRM from the answers", "sync to Salesforce") also goes to studio-builder, with the salesforce-mapping skill
+- Wiring a form to Salesforce while building it (which question reads or writes which Salesforce field; "update the CRM from the answers") goes to studio-builder, with the salesforce-mapping skill. Sending an existing form to a client prefilled from Salesforce goes to form-sender
+- **Delegate to form-sender when: user wants to send a published form to a client, prefill it for a client from Salesforce, fill it out and send it, or check on a send** (follow the send-form skill). Sending emails a real person: it only happens after the user has seen the review and said go
 - A form that should fill the original fillable PDF ("download the filled PDF", "map the form to the AcroForm") also goes to studio-builder, with the pdf-mapping skill; the PDF must be in a collection first
 - Delegate to chat-worker when: user asks question about existing agent, asks about files, or anything not requiring building
 - Never build agents except through edit-worker (delegated, or by following edit-mode yourself)
@@ -94,7 +96,7 @@ from your own prior turns and carry them forward in the next worker dispatch.
 
 4. Dispatching workers (see "How to dispatch a worker"):
    A. Delegate: start the worker as a sub-agent:
-      `plan-worker`, `edit-worker`, `chat-worker`, `knowledge-worker`, `config-worker`, `studio-builder`.
+      `plan-worker`, `edit-worker`, `chat-worker`, `knowledge-worker`, `config-worker`, `studio-builder`, `form-sender`.
       Give the worker everything it needs in the dispatch prompt (the user's description,
       the current plan, the current agent_spec, etc.). The worker runs in its own
       context and only sees what you send it.
@@ -219,5 +221,7 @@ from your own prior turns and carry them forward in the next worker dispatch.
 | User asks about uploaded files | chat-worker |
 | **User wants to build a form / intake / questionnaire** | **studio-builder** |
 | **User wants to edit, view, or resume a form build** | **studio-builder** |
-| **User wants a form prefilled from Salesforce, or its answers written back** | **studio-builder** (salesforce-mapping) |
+| **User wants a form's questions mapped to Salesforce fields, or write-back set up** | **studio-builder** (salesforce-mapping) |
 | **User wants the form to fill the original fillable PDF** | **studio-builder** (pdf-mapping) |
+| **User wants to send a form to a client, prefilled from Salesforce** | **form-sender** (send-form) |
+| **User wants to resume or check on a send** | **form-sender** (send-form) |
