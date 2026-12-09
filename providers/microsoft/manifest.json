@@ -14,8 +14,8 @@
     "full": "PitCrew"
   },
   "description": {
-    "short": "Build and run AI compliance agents by chatting.",
-    "full": "Build and run AI compliance agents by chatting. Describe an agent in plain English and PitCrew drafts it, publishes it to your workspace, and runs it on your documents, without leaving the conversation."
+    "short": "Build and run AI agents by chatting.",
+    "full": "Build and run AI agents by chatting. Describe an agent in plain English and PitCrew drafts it, publishes it to your workspace, and runs it on your documents, without leaving the conversation."
   },
   "icons": {
     "color": "color.png",
@@ -34,6 +34,7 @@
     { "folder": "./skills/plan-mode" },
     { "folder": "./skills/pdf-mapping" },
     { "folder": "./skills/salesforce-mapping" },
+    { "folder": "./skills/send-form" },
     { "folder": "./skills/studio-build-mode" },
     { "folder": "./skills/trigger-automation" }
   ],
@@ -41,7 +42,7 @@
     {
       "id": "pitcrew-mcp",
       "displayName": "PitCrew MCP",
-      "description": "Build, publish and run PitCrew compliance agents.",
+      "description": "Build, publish and run PitCrew agents.",
       "toolSource": {
         "remoteMcpServer": {
           "mcpServerUrl": "https://mcp.gopitcrew.com/mcp"

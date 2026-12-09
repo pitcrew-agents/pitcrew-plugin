@@ -9,7 +9,7 @@
     {
       "name": "pitcrew",
       "source": "./providers/claude",
-      "description": "Build and run AI compliance agents by chatting."
+      "description": "Build and run AI agents by chatting."
     }
   ]
 }
