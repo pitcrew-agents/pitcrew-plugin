@@ -67,9 +67,36 @@ Ask one question if the purpose is unclear. Do not ask about things you can prop
 Show: the people and their levels; each data structure with its fields (and the groups such as
 "unassigned" and "closed"); the actions and who may run each; what opens when a row is clicked;
 the figures; the setup screens (what the person running it fills in before it goes live) and the
-live screens; any agent and what wakes it. No JSON. End with "Does this look right? Reply yes to build it."
+live screens; any agent and what wakes it. For each agent say whether it already exists
+(`list_agents`) or will be created, and what it does in one line. No JSON. End with "Does this
+look right? Reply yes to build it."
 
-### 2. Build
+### 2. Create the agents first
+
+`dashboard_write_agents` only declares an agent: it says what wakes it, what it may write and
+which settings it has. It does not create the agent that does the work. Every agent the dashboard
+uses must exist on the platform before it is declared, so create them before the first section.
+
+For each agent in the plan:
+
+1. Look for it with `list_agents`. If a suitable one exists, use it; confirm with the user when
+   more than one fits.
+2. If not, build it with the normal agent flow: plan-mode, then edit-mode, then knowledge-mode and
+   config-mode, then `publish_agent(agent_spec=...)`. Describe the agent in terms of the
+   dashboard: the event that wakes it (for example a new email in the mailbox), the records it
+   reads and writes, and the actions it may run. Skip the run step: nothing starts it by hand.
+3. Keep the returned `agent_id` and `name`. Put the name or id in the declaration's `agent` field
+   in step 3 of the build.
+
+When you are a worker that cannot start other workers, do not guess: stop and return
+`{ status: "needs_agents", agents: [{ id, purpose, wakes_on, reads, writes, settings }] }`.
+The orchestrator creates them and sends you back the ids. When the agents were already created
+and passed in the dispatch prompt, use those.
+
+Create an agent only after the user has said yes to the plan. If creating one fails, say so and
+stop; do not declare an agent that does not exist.
+
+### 3. Build
 
 `dashboard_create_session`, then in order:
 
@@ -77,7 +104,7 @@ live screens; any agent and what wakes it. No JSON. End with "Does this look rig
    `connectors`, `events`. Declare every event an action will emit or an agent will listen to.
    Events the platform records itself (see `dashboard_reference topic=platform_events`) are not declared.
 2. `dashboard_write_data_structures`: lists of records, or one object of named values for settings.
-3. `dashboard_write_agents`: wakes (`listensTo`), mailbox, permissions, settings, `onFailure`.
+3. `dashboard_write_agents`: the agent made in step 2 (`agent` = its name or id), wakes (`listensTo`), mailbox, permissions, settings, `onFailure`.
 4. `dashboard_write_actions`: effects, `access` (including `agent:<id>`), `emits`.
 5. `dashboard_write_panels`: what a row opens.
 6. `dashboard_write_metrics`.
@@ -89,7 +116,7 @@ Write a section in one call when it is small, or one element at a time when it i
 are unsure; an element with an existing id replaces it. Batch related elements (all the actions)
 so every error is reported together.
 
-### 3. Read every answer
+### 4. Read every answer
 
 ```
 { success, revision, applied, validation: { ok, errors: [{section, where, message, hint}], warnings }, later_sections_affected, next }
@@ -104,12 +131,12 @@ so every error is reported together.
 - A write that says the draft "is at revision N, not M": someone else changed it. Call
   `dashboard_outline`, then repeat with the current revision.
 
-### 4. Validate and show
+### 5. Validate and show
 
 `dashboard_validate`. Fix every error, then `dashboard_outline`, and tell the user in plain words
 what was built (counts and names, not JSON). Offer to publish.
 
-### 5. Publish, only when asked
+### 6. Publish, only when asked
 
 `dashboard_publish` (optional `artifact_id`, `change_summary`). Say the version number. If
 `unchanged` is true, say nothing new was published. Live dashboards stay on the version they were

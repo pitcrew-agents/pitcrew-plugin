@@ -5,7 +5,7 @@
 1. `identity`: title. `access_people`: Leads (`global`) and Juniors (`assigned`).
 2. `connectors`: one gmail mailbox. `events`: `email_received`, `ticket_assigned`, `reply_requested`.
 3. `dataStructures`: `tickets` (a list stored as records, `store.access.fields: ["owner"]`, groups `unassigned`, `assigned`, `closed`, `open`), plus the small lists it picks from (`funds`, `categories`).
-4. `agents`: `triage` listens to `email_received` from the mailbox, may write `tickets`, has a `paused` setting.
+4. `agents`: first create the platform agent that does the triage (see "Create the agents first" in SKILL.md) and put its name in `agent`; `triage` listens to `email_received` from the mailbox, may write `tickets`, has a `paused` setting.
 5. `actions`: `assign` (access `global`, `member`, `agent:triage`; emits `ticket_assigned`), `close`, `create_draft` (emits `reply_requested`), and an `onFailure` action for the agent (access `agent:triage`).
 6. `panels`: `ticket`, with details, the thread, the reply, a reassign group, footer buttons.
 7. `metrics`: open (count of the `open` group per owner), reply time (median), oldest unassigned, emails in (series), and how often the agent's assignments held (`changes`, `unrevised`, `revised`).
