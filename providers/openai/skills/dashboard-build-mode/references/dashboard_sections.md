@@ -142,3 +142,17 @@ Only one `access_table` per dashboard; only one table per screen shows its count
 Use it only for large lists that an agent or an expression reads (an investor list, approved payees). A list that a choice
 offers (an action input's `kind: dataStructure` options, or another record's field) must not be a draft: the choice is empty for
 everyone but the person setting it up. A table people fill in on a setup screen is saved at once without `draft`.
+
+## Settings after go live: one tab screen per kind
+
+The owner's page draws the settings of a live dashboard as tabs, and only for these kinds, one kind per screen (the first kind a screen holds wins, so a screen that mixes kinds shows only that one):
+
+- `people`: a screen with one `repeating_group` whose `config.dataSource` is `access.people`.
+- `agents`: a screen with the `agent_settings` components (one per agent), and an object key such as minutes saved.
+- `connections`: a screen with `connection` components.
+
+Each is `stages: ["configuration"]`, `placement: "tab"` and `access: ["member"]` (the owner is a member, not on the people list; `global` would hide the tab from the owner). Do not put them all in one screen. A table of clients or funds typed on a setup screen cannot be edited from a tab afterwards; give officers `add` and `remove` actions for it if it must change.
+
+Figures and the data log are tab screens too (`placement: "tab"`), or side screens with `access` of `["global", "member"]`, so that the owner sees them as well as the team.
+
+A yes/no `paused` setting needs `defaultValue: "no"`, otherwise a new instance starts with its agent paused and nothing wakes it.

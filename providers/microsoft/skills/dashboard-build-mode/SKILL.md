@@ -116,6 +116,10 @@ Write a section in one call when it is small, or one element at a time when it i
 are unsure; an element with an existing id replaces it. Batch related elements (all the actions)
 so every error is reported together.
 
+When writing screens, add the live settings as tab screens, one per kind (people, agents,
+connections), each `placement: "tab"` and `access: ["member"]`; see `dashboard_sections.md`. Give an
+agent's `paused` setting `defaultValue: "no"`.
+
 ### 4. Read every answer
 
 ```
