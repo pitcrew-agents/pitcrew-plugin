@@ -135,3 +135,10 @@ Only one `access_table` per dashboard; only one table per screen shows its count
 ## seed
 
 `dashboard_set_seed data_structure=<id> records=[...]` (list) or `values={...}` (object). Checked against the field types. For tests and demos.
+
+## `draft` data structures
+
+`draft: true` on a data structure means its edits wait for Apply and the list is not sent to people who open the dashboard.
+Use it only for large lists that an agent or an expression reads (an investor list, approved payees). A list that a choice
+offers (an action input's `kind: dataStructure` options, or another record's field) must not be a draft: the choice is empty for
+everyone but the person setting it up. A table people fill in on a setup screen is saved at once without `draft`.

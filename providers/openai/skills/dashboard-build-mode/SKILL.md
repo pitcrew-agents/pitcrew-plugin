@@ -126,6 +126,10 @@ so every error is reported together.
   `hint` says which tool fixes a missing name.
 - `warnings`: checks that wait for a later write. The usual one: an agent's `onFailure` names an
   action not written yet. Write that action next; `dashboard_validate` insists it exists.
+- A warning that a choice's options come from a `draft` data structure: people who open the dashboard
+  are not sent draft lists, so the choice is empty for them. Leave `draft` off any list that an
+  action input or a record field offers as choices (a list of clients, types or funds); keep it for
+  large lists only an agent or an expression reads.
 - `later_sections_affected`: the edit would break a section after it. Read what breaks, fix those
   first, or pass `allow_breaking: true` only when the user accepts it.
 - A write that says the draft "is at revision N, not M": someone else changed it. Call
