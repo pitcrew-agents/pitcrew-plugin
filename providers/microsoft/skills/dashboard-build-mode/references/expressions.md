@@ -32,3 +32,11 @@ Over a list: `count(list, test)`, `filter`, `find`, `any`, `all`, `distinct`, `s
 - Text literals inside an expression use single quotes: `record.preparing_reply != 'yes'`.
 - A formula is arithmetic only: numbers, `+ - * /`, brackets and a sign, with `metric.<id>` and `records.<structure>.<field>`. Nothing else.
 - Keep expressions short. A long one is usually a group (on the data structure) or an action's `enabledWhen` waiting to be split.
+
+## Numbers in records are stored as text
+
+A number a person types is kept as text in the record (`"1234"`), and a shared setting reads as text too (`"10000"`).
+Comparing two of them with `>` or `<` compares the text, so `"1234" > "10000"` is true. Values an action input holds
+(`action.dollars`) are numbers, and so are values an agent passes. When both sides are record fields or settings, compare
+the length first:
+`len(A) > len(B) or (len(A) == len(B) and A > B)`. Test the expression with a longer and a shorter number before relying on it.
