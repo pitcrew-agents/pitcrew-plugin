@@ -10,7 +10,7 @@
   },
   "homepage": "https://www.gopitcrew.com/",
   "repository": "https://github.com/pitcrew-agents/pitcrew-plugin-dev",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "documentationUrl": "https://www.gopitcrew.com/docs/mcp",
   "supportUrl": "https://www.gopitcrew.com/platform",
