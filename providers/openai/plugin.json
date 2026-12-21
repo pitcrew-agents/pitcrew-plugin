@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pitcrew-dev",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Build and run AI agents by chatting. Describe an agent in plain English and PitCrew drafts it, publishes it to your workspace, and runs it on your documents, without leaving the conversation.",
   "author": {
     "name": "PitCrew",
